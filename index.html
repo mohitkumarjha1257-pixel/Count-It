@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Count It</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@800&display=swap');
+
+        /* CSS Styling */
+        :root {
+            --bg-color: #f5f6f8;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --primary: #4a5568;
+            --success: #68b37b;
+            --danger: #d45d53;
+            --border-color: #e2e8f0;
+        }
+
+        body.dark-mode {
+            --bg-color: #1a202c;
+            --card-bg: #2d3748;
+            --text-main: #f7fafc;
+            --text-muted: #a0aec0;
+            --border-color: #4a5568;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* --- SPLASH SCREEN STYLES --- */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--primary);
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease-out;
+        }
+
+        .splash-content {
+            text-align: center;
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        .splash-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: 1px;
+            text-shadow: 0px 4px 10px rgba(0,0,0,0.3);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.9; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.9; }
+        }
+
+        /* --- PRIVACY POLICY SCREEN STYLES --- */
+        #privacy-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #ffffff; /* Strictly white screen as requested */
+            color: #000000; /* Strictly black text */
+            z-index: 99998;
+            display: none;
+            flex-direction: column;
+        }
+
+        .privacy-header {
+            padding: 45px 20px 15px 20px;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        @media screen and (orientation: landscape) {
+            .privacy-header { padding-top: 20px; }
+        }
+
+        .privacy-header button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            margin-right: 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .privacy-content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .privacy-content h3 { margin-top: 25px; margin-bottom: 5px; font-size: 1.1rem; }
+        .privacy-content p { margin-top: 5px; font-size: 0.95rem; }
+        /* -------------------------------- */
+
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* Top Header */
+        .app-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 45px 20px 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        @media screen and (orientation: landscape) {
+            .app-header {
+                padding-top: 20px;
+            }
+        }
+
+        .app-title {
+            font-family: 'Poppins', 'Arial Rounded MT Bold', sans-serif;
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header-menu-container {
+            position: relative;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            cursor: pointer;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            transition: 0.2s;
+            font-weight: bold;
+        }
+
+        .nav-tab.active {
+            opacity: 1;
+            border-bottom: 3px solid white;
+        }
+
+        /* Horizontal Scroll Viewport */
+        .tabs-viewport {
+            flex: 1;
+            display: flex;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .tabs-viewport::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-content {
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            padding: 15px;
+        }
+
+        /* Overall Stats Card */
+        .overall-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .overall-info h2 { margin: 0 0 5px 0; font-size: 1.5rem; }
+        .overall-info p { margin: 0; color: var(--text-muted); font-size: 0.85rem; }
+
+        .add-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px 20px;
+            background: var(--card-bg);
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px dashed var(--border-color);
+        }
+
+        /* Subject Cards */
+        .subject-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .subject-info { flex: 1; padding-right: 10px; }
+        .subject-info h3 { margin: 0 0 5px 0; font-size: 1.1rem; }
+        .subject-info p { margin: 3px 0; font-size: 0.85rem; color: var(--text-muted); }
+
+        .status { font-weight: bold; font-size: 0.85rem; }
+        .status.good { color: var(--success); }
+        .status.bad { color: var(--danger); }
+
+        /* Blurry Box for Actions */
+        .subject-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 12px;
+            border-radius: 12px;
+            background-color: rgba(226, 232, 240, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin-right: 25px;
+        }
+
+        body.dark-mode .subject-actions {
+            background-color: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Mini Donut Chart for Individual Subjects */
+        .subject-donut {
+            position: relative;
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .subject-donut::after {
+            content: ""; position: absolute; width: 45px; height: 45px;
+            background-color: var(--bg-color); border-radius: 50%;
+        }
+        body.dark-mode .subject-donut::after { background-color: #2d3748; }
+
+        .action-btns { display: flex; gap: 12px; }
+        .action-btns button {
+            border: none; background-color: var(--card-bg); font-size: 1.1rem;
+            cursor: pointer; width: 36px; height: 36px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08); transition: 0.2s;
+        }
+        .action-btns button:hover { transform: scale(1.1); }
+
+        /* Menus / Dropdowns */
+        .menu-btn {
+            position: absolute; top: 12px; right: 8px; background: none; border: none;
+            font-size: 1.4rem; cursor: pointer; color: var(--text-muted); padding: 5px; z-index: 5;
+        }
+
+        .dropdown {
+            display: none; position: absolute; top: 40px; right: 10px; background-color: var(--card-bg);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-radius: 8px;
+            border: 1px solid var(--border-color); z-index: 10; min-width: 140px; overflow: hidden;
+        }
+        .dropdown.show { display: block; }
+        .dropdown button {
+            display: block; width: 100%; padding: 12px 15px; border: none; background: none;
+            text-align: left; cursor: pointer; color: var(--text-main); font-size: 0.9rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .dropdown button:last-child { border-bottom: none; }
+        .dropdown button:hover { background-color: var(--bg-color); }
+        .dropdown button.text-danger { color: var(--danger); }
+
+        /* Modals */
+        .modal-overlay {
+            display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); z-index: 20; justify-content: center; align-items: center;
+        }
+        .modal-overlay.show { display: flex; }
+
+        .modal-content {
+            background: var(--card-bg); padding: 20px; border-radius: 10px; width: 85%;
+            max-width: 320px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .modal-content h3 { margin-top: 0; text-align: center; }
+        .modal-content label { display: block; margin-bottom: 5px; font-size: 0.85rem; font-weight: bold; color: var(--text-muted); }
+        .modal-content input {
+            width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid var(--border-color);
+            border-radius: 5px; background: var(--bg-color); color: var(--text-main);
+        }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+        .modal-actions button { padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-cancel { background: var(--border-color); color: var(--text-main); }
+        .btn-save { background: var(--primary); color: white; }
+
+        /* Reports Tab & Donut Chart */
+        .reports-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 15px; margin-bottom: 10px; align-items: center; }
+        .report-stats p { margin: 8px 0; display: flex; align-items: center; font-weight: bold; }
+        .color-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+        .pie-chart-container { display: flex; justify-content: center; align-items: center; padding: 15px 0; }
+
+        .donut-chart {
+            position: relative; width: 130px; height: 130px; border-radius: 50%;
+            background: conic-gradient(var(--success) 0% 70%, var(--danger) 70% 100%);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); display: flex; justify-content: center; align-items: center;
+        }
+        .donut-chart::after {
+            content: ""; position: absolute; width: 85px; height: 85px; background-color: var(--card-bg); border-radius: 50%;
+        }
+
+        .donut-inner-text { position: absolute; z-index: 2; font-size: 1rem; font-weight: bold; color: #000000; }
+        body.dark-mode .donut-inner-text { color: var(--text-main); }
+
+        /* Subject Status List in Reports */
+        .reports-list-container {
+            margin-top: 20px; background: var(--card-bg); border-radius: 10px; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .reports-list-container h3 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .report-list-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--bg-color); }
+        .report-list-item:last-child { border-bottom: none; }
+
+        /* Settings Tab Toggle Switch */
+        .settings-list { list-style: none; padding: 0; }
+        .settings-list li {
+            padding: 15px; background: var(--card-bg); margin-bottom: 10px; border-radius: 5px;
+            display: flex; justify-content: space-between; align-items: center; font-weight: 500;
+        }
+        .settings-list li.clickable { cursor: pointer; }
+        .settings-list li.clickable:hover { background-color: var(--border-color); }
+
+        .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--border-color); transition: .4s; border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+            background-color: white; transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+    </style>
+</head>
+<body>
+
+<div id="splash-screen">
+    <div class="splash-content">
+        <h1 class="splash-title">Count It</h1>
+    </div>
+</div>
+
+<div id="privacy-screen">
+    <div class="privacy-header">
+        <button onclick="closePrivacyPolicy()">←</button>
+        <span>Privacy Policy</span>
+    </div>
+    <div class="privacy-content">
+        <h2 style="margin-top:0;">Privacy Policy for Count It</h2>
+        <p><strong>Effective Date: March 7, 2026</strong></p>
+        <p>Mohit Kumar Jha built the Count It app as a Free app. This SERVICE is provided by me at no cost and is intended for use as is.</p>
+        <p>This page is used to inform visitors regarding my policies with the collection, use, and disclosure of Personal Information if anyone decided to use my Service.</p>
+
+        <h3>Information Collection and Use</h3>
+        <p>The Count It app is designed with strict privacy in mind. I do not collect, store, or share any personal information. All data that you enter into the app—including your subject names, attendance records, target percentages, and app settings—is stored locally and securely on your own device. Your data never leaves your phone, is never sent to any external servers, and is never shared with third parties.</p>
+
+        <h3>Log Data</h3>
+        <p>I want to inform you that whenever you use my Service, in a case of an error in the app, I do not collect data and information (through third-party products) on your phone called Log Data. The app operates entirely offline and independently on your device.</p>
+
+        <h3>Cookies and Local Storage</h3>
+        <p>This app does not use "cookies" explicitly. However, the app uses your device's native local storage to save your attendance data so that it is available the next time you open the app. This data is strictly kept on your device and is not accessible by the developer or any third-party services. If you delete the app, this local data will also be permanently deleted.</p>
+
+        <h3>Service Providers</h3>
+        <p>I do not employ third-party companies or individuals to facilitate our Service, to provide the Service on our behalf, or to perform Service-related services. Therefore, no third party has access to your personal data.</p>
+
+        <h3>Security</h3>
+        <p>I value your trust in providing us your information, which is why the app does not transmit it anywhere. Remember that no method of transmission over the internet, or method of electronic storage is 100% secure and reliable, but because your data remains entirely offline on your local device, it is inherently protected from online data breaches.</p>
+
+        <h3>Children’s Privacy</h3>
+        <p>These Services do not address anyone under the age of 13. I do not knowingly collect personally identifiable information from children under 13. Because the app does not collect any data at all, it is completely safe for all ages to use.</p>
+
+        <h3>Changes to This Privacy Policy</h3>
+        <p>I may update our Privacy Policy from time to time. Thus, you are advised to review this page periodically for any changes. I will notify you of any changes by posting the new Privacy Policy on this page.</p>
+
+        <h3>Contact Us</h3>
+        <p>If you have any questions or suggestions about my Privacy Policy, do not hesitate to contact me at mohitkumarjha1257@gmail.com.</p>
+    </div>
+</div>
+
+<div class="app-container">
+
+    <div class="app-header">
+        <span class="app-title">Count It</span>
+        <div class="header-menu-container">
+            <span class="menu-btn" style="position: relative; top: 0; right: 0; font-size: 1.5rem; color: white;" onclick="toggleMainDropdown()">⋮</span>
+            <div id="main-dropdown" class="dropdown" style="right: 0; top: 35px;">
+                <button onclick="openTargetModal()">Set Target</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-tabs">
+        <div class="nav-tab active" onclick="switchTab(0)">HOME</div>
+        <div class="nav-tab" onclick="switchTab(1)">REPORTS</div>
+        <div class="nav-tab" onclick="switchTab(2)">SETTINGS</div>
+    </div>
+
+    <div class="tabs-viewport" id="tabs-viewport">
+
+        <div id="home" class="tab-content">
+            <div class="overall-card">
+                <div class="overall-info">
+                    <h2>Overall: <span id="overall-percentage">0.00%</span></h2>
+                    <p><strong>Target: <span id="display-target">75</span>%</strong></p>
+                    <p id="current-date"></p>
+                </div>
+                <button class="add-btn" onclick="openSubjectModal()">+ Add Subject</button>
+            </div>
+
+            <div id="subjects-container">
+            </div>
+        </div>
+
+        <div id="reports" class="tab-content">
+            <h2>Overall Analysis</h2>
+
+            <div class="overall-card" style="display:block;">
+                <div class="reports-grid">
+                    <div class="report-stats">
+                        <p><span class="color-dot" style="background-color:var(--success)"></span> Present: &nbsp;<strong id="report-present">0</strong></p>
+                        <p><span class="color-dot" style="background-color:var(--danger)"></span> Absent: &nbsp;<strong id="report-absent">0</strong></p>
+                        <p><span class="color-dot" style="background-color:var(--text-muted)"></span> Total: &nbsp;<strong id="report-total">0</strong></p>
+                    </div>
+                    <div class="pie-chart-container">
+                        <div class="donut-chart" id="attendance-pie">
+                            <span class="donut-inner-text" id="donut-percentage">0.00%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reports-list-container">
+                <h3>Subject Statuses</h3>
+                <div id="reports-subject-list">
+                </div>
+            </div>
+        </div>
+
+        <div id="settings" class="tab-content">
+            <ul class="settings-list">
+                <li>
+                    <span>Dark Mode</span>
+                    <label class="switch">
+                        <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                        <span class="slider"></span>
+                    </label>
+                </li>
+                <li><span>Share App</span></li>
+                <li class="clickable" onclick="openPrivacyPolicy()"><span>Privacy Policy</span></li>
+                <li><span>Report a Bug</span></li>
+            </ul>
+        </div>
+
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay" onclick="closeModalsOnOutsideClick(event)">
+        <div id="subject-modal" class="modal-content" style="display:none;">
+            <h3>Add New Subject</h3>
+            <label>Subject Name</label>
+            <input type="text" id="new-subject-name" placeholder="e.g. Physics">
+            <label>Attended Classes (Present)</label>
+            <input type="number" id="new-subject-present" placeholder="0" min="0">
+            <label>Total Classes (So Far)</label>
+            <input type="number" id="new-subject-total" placeholder="0" min="0">
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModals()">Cancel</button>
+                <button class="btn-save" onclick="addSubject()">Save Subject</button>
+            </div>
+        </div>
+
+        <div id="target-modal" class="modal-content" style="display:none;">
+            <h3>Set Target Percentage</h3>
+            <input type="number" id="new-target-val" placeholder="e.g. 75" min="1" max="100">
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModals()">Cancel</button>
+                <button class="btn-save" onclick="saveTarget()">Save</button>
+            </div>
+        </div>
+
+        <div id="report-modal" class="modal-content" style="display:none; text-align: center;">
+            <h3 id="report-subject-name" style="margin-bottom: 5px;">Subject Report</h3>
+            <p id="sub-report-status" class="status" style="margin-top: 0;"></p>
+            <div class="pie-chart-container">
+                <div class="donut-chart" id="subject-pie-chart" style="width: 110px; height: 110px;">
+                    <span class="donut-inner-text" id="sub-donut-percentage" style="font-size: 1rem;">0%</span>
+                </div>
+            </div>
+            <p style="margin: 5px 0;">Present: <strong id="sub-report-present" style="color:var(--success)">0</strong> &nbsp;|&nbsp; Absent: <strong id="sub-report-absent" style="color:var(--danger)">0</strong></p>
+            <p style="margin: 5px 0 15px 0;">Total Classes: <strong id="sub-report-total">0</strong></p>
+            <div class="modal-actions" style="justify-content: center;">
+                <button class="btn-cancel" onclick="closeModals()">Close</button>
+            </div>
+        </div>
+
+        <div id="edit-modal" class="modal-content" style="display:none;">
+            <h3 id="edit-subject-name">Edit Attendance</h3>
+            <label>Present Classes:</label>
+            <input type="number" id="edit-present" min="0">
+            <label>Total Classes:</label>
+            <input type="number" id="edit-total" min="0">
+            <input type="hidden" id="edit-subject-id">
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModals()">Cancel</button>
+                <button class="btn-save" onclick="saveEditAttendance()">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- SPLASH SCREEN LOGIC ---
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const splash = document.getElementById('splash-screen');
+            splash.style.opacity = '0';
+            setTimeout(() => {
+                splash.style.display = 'none';
+            }, 600);
+        }, 1200);
+    });
+
+    // --- PRIVACY POLICY CONTROLS ---
+    function openPrivacyPolicy() {
+        document.getElementById('privacy-screen').style.display = 'flex';
+    }
+    function closePrivacyPolicy() {
+        document.getElementById('privacy-screen').style.display = 'none';
+    }
+
+    // --- State Management ---
+    let TARGET_PERCENTAGE = parseInt(localStorage.getItem('countItTarget')) || 75;
+    let subjects = JSON.parse(localStorage.getItem('countItSubjects')) || [];
+
+    if (localStorage.getItem('countItDarkMode') === 'true') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('darkModeToggle').checked = true;
+    }
+
+    document.getElementById('current-date').innerText = `Date: ${new Date().toLocaleDateString('en-GB')}`;
+    renderApp();
+
+    function saveData() {
+        localStorage.setItem('countItTarget', TARGET_PERCENTAGE);
+        localStorage.setItem('countItSubjects', JSON.stringify(subjects));
+    }
+
+    function getSubjectStatus(sub) {
+        const percentageRaw = sub.total === 0 ? 0 : (sub.present / sub.total) * 100;
+        const percentageFormatted = percentageRaw.toFixed(1);
+
+        const isGood = percentageRaw >= TARGET_PERCENTAGE;
+        let statusText = "On Track";
+
+        if (!isGood && sub.total > 0) {
+            const needed = Math.ceil(((TARGET_PERCENTAGE / 100) * sub.total - sub.present) / (1 - (TARGET_PERCENTAGE / 100)));
+            statusText = `Attend ${needed} more classes`;
+        } else if (sub.total > 0) {
+             const canMiss = Math.floor((sub.present - (TARGET_PERCENTAGE/100)*sub.total) / (TARGET_PERCENTAGE/100));
+             if(canMiss > 0) statusText = `Can miss ${canMiss} classes`;
+        } else {
+            statusText = "No classes yet";
+        }
+
+        return { text: statusText, isGood: isGood, percentage: percentageFormatted };
+    }
+
+    // --- Core Functions ---
+    function renderApp() {
+        document.getElementById('display-target').innerText = TARGET_PERCENTAGE;
+
+        const container = document.getElementById('subjects-container');
+        const reportsList = document.getElementById('reports-subject-list');
+
+        container.innerHTML = '';
+        reportsList.innerHTML = '';
+
+        let totalPresent = 0;
+        let totalClasses = 0;
+
+        if (subjects.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <h3>No subjects added yet!</h3>
+                    <p>Click "+ Add Subject" to get started and track your attendance.</p>
+                </div>`;
+            reportsList.innerHTML = `<p style="text-align:center; color: var(--text-muted);">No subjects to analyze.</p>`;
+        }
+
+        subjects.forEach(sub => {
+            totalPresent += sub.present;
+            totalClasses += sub.total;
+
+            const status = getSubjectStatus(sub);
+
+            const presentDeg = sub.total === 0 ? 0 : Math.round((sub.present / sub.total) * 360);
+            const donutGradient = sub.total === 0
+                ? 'var(--border-color)'
+                : `conic-gradient(var(--success) 0deg ${presentDeg}deg, var(--danger) ${presentDeg}deg 360deg)`;
+
+            const cardHtml = `
+                <div class="subject-card">
+                    <button class="menu-btn" onclick="toggleSubjectMenu(event, ${sub.id})">⋮</button>
+                    <div id="dropdown-${sub.id}" class="dropdown">
+                        <button onclick="openSubjectReport(${sub.id})">Subject Report</button>
+                        <button onclick="openEditAttendance(${sub.id})">Edit Attendance</button>
+                        <button onclick="resetSubject(${sub.id})">Reset</button>
+                        <button class="text-danger" onclick="deleteSubject(${sub.id})">Delete Subject</button>
+                    </div>
+
+                    <div class="subject-info">
+                        <h3>${sub.name}</h3>
+                        <p>${sub.present}/${sub.total} classes</p>
+                        <p class="status ${status.isGood ? 'good' : 'bad'}">${status.text}</p>
+                    </div>
+
+                    <div class="subject-actions">
+                        <div class="subject-donut" style="background: ${donutGradient};">
+                            <span class="donut-inner-text" style="font-size: 0.85rem;">${status.percentage}%</span>
+                        </div>
+                        <div class="action-btns">
+                            <button onclick="markAttendance(${sub.id}, true)">👍</button>
+                            <button onclick="markAttendance(${sub.id}, false)">👎</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += cardHtml;
+
+            reportsList.innerHTML += `
+                <div class="report-list-item">
+                    <span><strong>${sub.name}</strong> (${status.percentage}%)</span>
+                    <span class="status ${status.isGood ? 'good' : 'bad'}">${status.text}</span>
+                </div>
+            `;
+        });
+
+        const overallPercentageFloat = totalClasses === 0 ? "0.00" : ((totalPresent / totalClasses) * 100).toFixed(2);
+        document.getElementById('overall-percentage').innerText = `${overallPercentageFloat}%`;
+
+        document.getElementById('report-present').innerText = totalPresent;
+        document.getElementById('report-absent').innerText = totalClasses - totalPresent;
+        document.getElementById('report-total').innerText = totalClasses;
+
+        const pieChart = document.getElementById('attendance-pie');
+        document.getElementById('donut-percentage').innerText = `${overallPercentageFloat}%`;
+
+        if (totalClasses === 0) {
+            pieChart.style.background = 'var(--border-color)';
+        } else {
+            const presentDeg = Math.round((totalPresent / totalClasses) * 360);
+            pieChart.style.background = `conic-gradient(var(--success) 0deg ${presentDeg}deg, var(--danger) ${presentDeg}deg 360deg)`;
+        }
+    }
+
+    // --- Actions ---
+    function markAttendance(id, isPresent) {
+        const sub = subjects.find(s => s.id === id);
+        if (sub) {
+            sub.total += 1;
+            if (isPresent) sub.present += 1;
+            saveData();
+            renderApp();
+        }
+    }
+
+    function deleteSubject(id) {
+        closeAllDropdowns();
+        if (confirm("Are you sure you want to delete this subject entirely?")) {
+            subjects = subjects.filter(s => s.id !== id);
+            saveData();
+            renderApp();
+        }
+    }
+
+    function resetSubject(id) {
+        closeAllDropdowns();
+        const sub = subjects.find(s => s.id === id);
+        if (sub) {
+            if (confirm(`Reset attendance for ${sub.name} to 0?`)) {
+                sub.present = 0;
+                sub.total = 0;
+                saveData();
+                renderApp();
+            }
+        }
+    }
+
+    // --- Modals & Adding Data ---
+    function hideAllModals() {
+        document.getElementById('subject-modal').style.display = 'none';
+        document.getElementById('target-modal').style.display = 'none';
+        document.getElementById('report-modal').style.display = 'none';
+        document.getElementById('edit-modal').style.display = 'none';
+    }
+
+    function openSubjectModal() {
+        closeAllDropdowns();
+        document.getElementById('modal-overlay').classList.add('show');
+        hideAllModals();
+        document.getElementById('subject-modal').style.display = 'block';
+
+        document.getElementById('new-subject-name').value = '';
+        document.getElementById('new-subject-present').value = '';
+        document.getElementById('new-subject-total').value = '';
+        document.getElementById('new-subject-name').focus();
+    }
+
+    function addSubject() {
+        const name = document.getElementById('new-subject-name').value.trim();
+        const present = parseInt(document.getElementById('new-subject-present').value) || 0;
+        const total = parseInt(document.getElementById('new-subject-total').value) || 0;
+
+        if (!name) {
+            alert("Please enter a subject name.");
+            return;
+        }
+        if (present > total) {
+            alert("Attended classes cannot be greater than Total classes.");
+            return;
+        }
+
+        subjects.push({
+            id: Date.now(),
+            name: name,
+            present: present,
+            total: total
+        });
+
+        saveData();
+        closeModals();
+        renderApp();
+    }
+
+    function openTargetModal() {
+        closeAllDropdowns();
+        document.getElementById('modal-overlay').classList.add('show');
+        hideAllModals();
+        document.getElementById('target-modal').style.display = 'block';
+
+        const input = document.getElementById('new-target-val');
+        input.value = TARGET_PERCENTAGE;
+        input.focus();
+    }
+
+    function saveTarget() {
+        const val = parseInt(document.getElementById('new-target-val').value);
+        if (val > 0 && val <= 100) {
+            TARGET_PERCENTAGE = val;
+            saveData();
+            closeModals();
+            renderApp();
+        } else {
+            alert("Please enter a valid percentage between 1 and 100.");
+        }
+    }
+
+    function openSubjectReport(id) {
+        closeAllDropdowns();
+        const sub = subjects.find(s => s.id === id);
+        if (!sub) return;
+
+        document.getElementById('modal-overlay').classList.add('show');
+        hideAllModals();
+        document.getElementById('report-modal').style.display = 'block';
+
+        const status = getSubjectStatus(sub);
+        document.getElementById('report-subject-name').innerText = `${sub.name} Report`;
+
+        const statusEl = document.getElementById('sub-report-status');
+        statusEl.innerText = status.text;
+        statusEl.className = `status ${status.isGood ? 'good' : 'bad'}`;
+
+        document.getElementById('sub-report-present').innerText = sub.present;
+        document.getElementById('sub-report-absent').innerText = sub.total - sub.present;
+        document.getElementById('sub-report-total').innerText = sub.total;
+        document.getElementById('sub-donut-percentage').innerText = `${status.percentage}%`;
+
+        const pieChart = document.getElementById('subject-pie-chart');
+        if (sub.total === 0) {
+            pieChart.style.background = 'var(--border-color)';
+        } else {
+            const presentDeg = Math.round((sub.present / sub.total) * 360);
+            pieChart.style.background = `conic-gradient(var(--success) 0deg ${presentDeg}deg, var(--danger) ${presentDeg}deg 360deg)`;
+        }
+    }
+
+    function openEditAttendance(id) {
+        closeAllDropdowns();
+        const sub = subjects.find(s => s.id === id);
+        if (!sub) return;
+
+        document.getElementById('modal-overlay').classList.add('show');
+        hideAllModals();
+        document.getElementById('edit-modal').style.display = 'block';
+
+        document.getElementById('edit-subject-name').innerText = `Edit: ${sub.name}`;
+        document.getElementById('edit-present').value = sub.present;
+        document.getElementById('edit-total').value = sub.total;
+        document.getElementById('edit-subject-id').value = id;
+    }
+
+    function saveEditAttendance() {
+        const id = parseInt(document.getElementById('edit-subject-id').value);
+        const present = parseInt(document.getElementById('edit-present').value) || 0;
+        const total = parseInt(document.getElementById('edit-total').value) || 0;
+
+        if (present > total) {
+            alert("Present classes cannot be greater than total classes.");
+            return;
+        }
+
+        const sub = subjects.find(s => s.id === id);
+        if (sub) {
+            sub.present = present;
+            sub.total = total;
+            saveData();
+            closeModals();
+            renderApp();
+        }
+    }
+
+    function closeModals() {
+        document.getElementById('modal-overlay').classList.remove('show');
+    }
+
+    function closeModalsOnOutsideClick(e) {
+        if (e.target.id === 'modal-overlay') {
+            closeModals();
+        }
+    }
+
+    // --- Menus Management ---
+    function toggleMainDropdown() {
+        const dropdown = document.getElementById('main-dropdown');
+        const isShowing = dropdown.classList.contains('show');
+        closeAllDropdowns();
+        if (!isShowing) dropdown.classList.add('show');
+    }
+
+    function toggleSubjectMenu(event, id) {
+        event.stopPropagation();
+        const dropdown = document.getElementById(`dropdown-${id}`);
+        const isShowing = dropdown.classList.contains('show');
+        closeAllDropdowns();
+        if (!isShowing) dropdown.classList.add('show');
+    }
+
+    function closeAllDropdowns() {
+        const dropdowns = document.getElementsByClassName("dropdown");
+        for (let i = 0; i < dropdowns.length; i++) {
+            dropdowns[i].classList.remove('show');
+        }
+    }
+
+    window.onclick = function(event) {
+        if (!event.target.matches('.menu-btn') && !event.target.matches('.app-title') && !event.target.matches('.app-header span')) {
+            closeAllDropdowns();
+        }
+    }
+
+    // --- UI Toggles & Swipe Effects ---
+
+    function switchTab(index) {
+        const viewport = document.getElementById('tabs-viewport');
+        viewport.scrollTo({
+            left: index * viewport.clientWidth,
+            behavior: 'smooth'
+        });
+    }
+
+    const viewport = document.getElementById('tabs-viewport');
+    viewport.addEventListener('scroll', () => {
+        const index = Math.round(viewport.scrollLeft / viewport.clientWidth);
+        const navTabs = document.querySelectorAll('.nav-tab');
+
+        navTabs.forEach((tab, i) => {
+            tab.classList.toggle('active', i === index);
+        });
+    });
+
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+        localStorage.setItem('countItDarkMode', document.body.classList.contains('dark-mode'));
+    }
+</script>
+
+</body>
+</html>
